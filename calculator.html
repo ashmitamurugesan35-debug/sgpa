@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitsathy IT | GPA Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+    <style>
+        /* --- COLOR THEME: WHITE, BLUE, BLACK --- */
+        :root {
+            --bg-color: #ffffff;
+            --text-black: #111111;
+            --text-grey: #666666;
+            --accent-blue: #0047AB; /* Corporate Blue */
+            --light-blue: #F0F7FF;
+            --border-color: #E0E0E0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--light-blue);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        /* --- APP CONTAINER --- */
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            height: 650px; /* Fixed height for consistency */
+            background: #ffffff;
+            box-shadow: 0 20px 40px rgba(0, 71, 171, 0.15);
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        /* --- PAGE TRANSITIONS --- */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease-in-out;
+            background: white;
+            z-index: 1;
+        }
+
+        .active-page {
+            opacity: 1;
+            visibility: visible;
+            z-index: 10;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-black);
+            margin-bottom: 5px;
+            letter-spacing: -0.5px;
+        }
+
+        h2 {
+            font-size: 1rem;
+            color: var(--accent-blue);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        p {
+            line-height: 1.6;
+            color: var(--text-grey);
+            font-size: 0.95rem;
+        }
+
+        /* --- BUTTONS --- */
+        .btn {
+            background: var(--text-black);
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: auto;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            background: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--text-black);
+            color: var(--text-black);
+        }
+
+        .btn-outline:hover {
+            background: var(--text-black);
+            color: white;
+        }
+
+        /* --- PAGE 1: LANDING --- */
+        #page-1 {
+            justify-content: center;
+            text-align: center;
+            background: radial-gradient(circle at top right, #F0F7FF, #ffffff);
+        }
+
+        .logo-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: var(--accent-blue);
+        }
+
+        /* --- PAGE 2: CALCULATOR --- */
+        .scroll-area {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+            margin-bottom: 20px;
+        }
+
+        .scroll-area::-webkit-scrollbar { width: 4px; }
+        .scroll-area::-webkit-scrollbar-thumb { background: #ddd; border-radius: 10px; }
+
+        .course-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .course-info { text-align: left; }
+        .c-code { font-size: 0.7rem; color: var(--accent-blue); font-weight: 700; }
+        .c-name { font-weight: 600; font-size: 0.9rem; color: var(--text-black); display: block; }
+
+        select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            color: var(--text-black);
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+        }
+        
+        select:focus { border-color: var(--accent-blue); }
+
+        /* --- PAGE 3: RESULT --- */
+        #page-3 {
+            text-align: center;
+            justify-content: center;
+        }
+
+        .gpa-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4rem;
+            font-weight: 800;
+            margin: 0 auto 30px auto;
+            box-shadow: 0 20px 50px rgba(0, 71, 171, 0.25);
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+
+        .creators-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .names {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-black);
+            margin-bottom: 5px;
+        }
+
+        .quote {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: var(--text-grey);
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- PAGE 1: WELCOME -->
+        <div id="page-1" class="page active-page">
+            <div class="logo-icon">🏛️</div>
+            <h2>Bitsathy</h2>
+            <h1>Department of<br><span style="color: var(--accent-blue);">Information Technology</span></h1>
+            <p style="margin-top: 10px;">Regulation 2022 | Semester I</p>
+            
+            <div style="margin-top: 40px; text-align: left; padding: 20px; background: #fafafa; border-radius: 15px;">
+                <p style="font-size: 0.85rem;">
+                    <strong>Instructions:</strong><br>
+                    1. Select your expected grades.<br>
+                    2. System uses official credit points.<br>
+                    3. Get instant CGPA calculation.
+                </p>
+            </div>
+
+            <button class="btn" onclick="navigateTo('page-2')">Start Calculation</button>
+        </div>
+
+        <!-- PAGE 2: CALCULATOR (Bitsathy Reg 2022) -->
+        <div id="page-2" class="page">
+            <h1 style="font-size: 1.6rem;">Enter Grades</h1>
+            <p style="font-size: 0.9rem; margin-bottom: 20px;">Select your grades for Semester I</p>
+            
+            <div class="scroll-area" id="subjects-container">
+                <!-- JavaScript will load Regulation 2022 subjects here -->
+            </div>
+
+            <button class="btn" onclick="calculateGPA()">See Result</button>
+        </div>
+
+        <!-- PAGE 3: RESULT -->
+        <div id="page-3" class="page">
+            <h2 style="margin-bottom: 10px; color: var(--text-black);">Your First Sem GPA</h2>
+            
+            <div class="gpa-circle">
+                <span id="final-gpa">0.00</span>
+            </div>
+
+            <p id="comment" style="font-weight: 600; color: var(--accent-blue);">Excellent Work!</p>
+
+            <div class="creators-section">
+                <p style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: #999; margin-bottom: 5px;">Created with ❤️ by</p>
+                <div class="names">Ashmita M & Shamiksha A</div>
+                <div class="quote">
+                    "Success is not final, failure is not fatal: it is the courage to continue that counts."
+                </div>
+            </div>
+
+            <button class="btn btn-outline" style="margin-top: 20px;" onclick="navigateTo('page-1')">Back to Home</button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DATA: Bitsathy IT Regulation 2022 ---
+        const subjects = [
+            { code: '22MA101', name: 'Engineering Mathematics I', credit: 4 },
+            { code: '22PH102', name: 'Engineering Physics', credit: 3 },
+            { code: '22CH103', name: 'Engineering Chemistry I', credit: 3 },
+            { code: '22GE001', name: 'Fundamentals of Computing', credit: 3 },
+            { code: '22HS001', name: 'Foundational English', credit: 2 },
+            { code: '22GE004', name: 'Basics of Electronics Engg', credit: 3 },
+            { code: '22HS002', name: 'Startup Management', credit: 2 },
+            { code: '22HS003', name: 'Heritage of Tamils', credit: 1 }
+        ];
+
+        // Standard Grade Points
+        const gradePoints = { 'O': 10, 'A+': 9, 'A': 8, 'B+': 7, 'B': 6, 'C': 5, 'RA': 0 };
+
+        // --- NAVIGATION ---
+        function navigateTo(pageId) {
+            // Remove active class from all pages
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            // Add active class to target
+            document.getElementById(pageId).classList.add('active-page');
+
+            // If going to page 2, populate list if empty
+            if(pageId === 'page-2') {
+                const container = document.getElementById('subjects-container');
+                if(container.innerHTML.trim() === "") {
+                    subjects.forEach((sub, index) => {
+                        container.innerHTML += `
+                        <div class="course-item">
+                            <div class="course-info">
+                                <span class="c-code">${sub.code} (${sub.credit} Cr)</span>
+                                <span class="c-name">${sub.name}</span>
+                            </div>
+                            <select id="grade-${index}">
+                                <option value="" disabled selected>Grade</option>
+                                <option value="O">O (10)</option>
+                                <option value="A+">A+ (9)</option>
+                                <option value="A">A (8)</option>
+                                <option value="B+">B+ (7)</option>
+                                <option value="B">B (6)</option>
+                                <option value="C">C (5)</option>
+                            </select>
+                        </div>
+                        `;
+                    });
+                }
+            }
+        }
+
+        // --- CALCULATION ---
+        function calculateGPA() {
+            let totalPoints = 0;
+            let totalCredits = 0;
+            let allFilled = true;
+
+            for(let i=0; i<subjects.length; i++) {
+                const dropdown = document.getElementById(`grade-${i}`);
+                const grade = dropdown.value; // Get the Grade Letter (O, A+, etc)
+                
+                if(!grade) {
+                    allFilled = false;
+                    dropdown.style.border = "1px solid red";
+                } else {
+                    dropdown.style.border = "1px solid #ddd";
+                    // Map Letter to Number using gradePoints object
+                    const points = gradePoints[grade]; 
+                    totalPoints += (points * subjects[i].credit);
+                    totalCredits += subjects[i].credit;
+                }
+            }
+
+            if(!allFilled) {
+                alert("Please select a grade for all subjects!");
+                return;
+            }
+
+            const gpa = (totalPoints / totalCredits).toFixed(2);
+            
+            // Update Page 3
+            document.getElementById('final-gpa').innerText = gpa;
+            
+            // Dynamic Comment
+            const comment = document.getElementById('comment');
+            if(gpa >= 9) comment.innerText = "Outstanding Performance! 🌟";
+            else if(gpa >= 8) comment.innerText = "Great Job! Keep it up.";
+            else if(gpa >= 7) comment.innerText = "Good! Push for more next time.";
+            else comment.innerText = "You can do better! Fighting!";
+
+            navigateTo('page-3');
+        }
+    </script>
+</body>
+</html>

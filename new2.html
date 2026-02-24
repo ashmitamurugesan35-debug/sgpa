@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIT Sathy - IT CGPA Calculator (Mono)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #f9fafb;
+            --bg-card: #ffffff;
+            --text-main: #000000;
+            --text-secondary: #666666;
+            --border-color: #e5e7eb;
+            --accent-black: #111111;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 650px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            border-bottom: 2px solid var(--text-main);
+            padding-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        p.subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .course-grid {
+            display: grid;
+            gap: 0;
+        }
+
+        .course-row {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            align-items: center;
+            background: #fff;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.2s;
+        }
+
+        .course-row:hover {
+            background: #fcfcfc;
+        }
+
+        .course-info .code {
+            font-size: 0.75rem;
+            display: block;
+            color: var(--text-secondary);
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .course-info .name {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .credits-tag {
+            font-size: 0.75rem;
+            background: #f3f4f6;
+            padding: 4px 10px;
+            border-radius: 4px;
+            margin-right: 20px;
+            font-weight: 600;
+            border: 1px solid #d1d5db;
+        }
+
+        select {
+            background: white;
+            color: black;
+            border: 1px solid #9ca3af;
+            padding: 8px 12px;
+            border-radius: 6px;
+            outline: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        select:focus {
+            border-color: black;
+            box-shadow: 0 0 0 2px rgba(0,0,0,0.05);
+        }
+
+        .btn-calc {
+            width: 100%;
+            margin-top: 2rem;
+            padding: 16px;
+            border-radius: 8px;
+            border: none;
+            background: var(--accent-black);
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-calc:hover {
+            background: #333333;
+            transform: translateY(-1px);
+        }
+
+        #result-card {
+            display: none;
+            margin-top: 2rem;
+            text-align: center;
+            padding: 25px;
+            border-radius: 8px;
+            background: #fafafa;
+            border: 2px dashed #000;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .gpa-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-secondary);
+        }
+
+        .gpa-value {
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--text-main);
+            margin: 5px 0;
+        }
+
+        #status-text {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--accent-black);
+        }
+
+        @media (max-width: 550px) {
+            .course-row {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 20px 0;
+            }
+            .credits-tag { margin-bottom: 5px; display: inline-block; width: fit-content; }
+            select { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>BIT Sathy IT Calculator</h1>
+        <p class="subtitle">Regulation 2022 | Semester I</p>
+    </header>
+    
+    <div id="calculator-form" class="course-grid">
+        <!-- JS will populate courses here -->
+    </div>
+
+    <button class="btn-calc" onclick="calculateGPA()">Generate Report</button>
+
+    <div id="result-card">
+        <div class="gpa-label">Final SGPA Score</div>
+        <div class="gpa-value" id="gpa-display">0.00</div>
+        <div id="status-text">Excellent Performance</div>
+    </div>
+</div>
+
+<script>
+    const courses = [
+        { code: "22MA101", name: "Engineering Mathematics I", credits: 4 },
+        { code: "22PH102", name: "Engineering Physics", credits: 3 },
+        { code: "22CH103", name: "Engineering Chemistry I", credits: 3 },
+        { code: "22GE001", name: "Fundamentals of Computing", credits: 3 },
+        { code: "22HS001", name: "Foundational English", credits: 2 },
+        { code: "22GE004", name: "Basics of Electronics Engineering", credits: 3 },
+        { code: "22HS002", name: "Startup Management", credits: 2 },
+        { code: "22HS003", name: "Heritage of Tamils", credits: 1 }
+    ];
+
+    const gradePoints = { "O": 10, "A+": 9, "A": 8, "B+": 7, "B": 6, "C": 5, "U": 0 };
+
+    const formContainer = document.getElementById('calculator-form');
+    
+    courses.forEach((course, index) => {
+        const row = document.createElement('div');
+        row.className = 'course-row';
+        row.innerHTML = `
+            <div class="course-info">
+                <span class="code">${course.code}</span>
+                <span class="name">${course.name}</span>
+            </div>
+            <span class="credits-tag">${course.credits} CR</span>
+            <select id="grade-${index}">
+                <option value="O">O (Outstanding)</option>
+                <option value="A+">A+ (Excellent)</option>
+                <option value="A">A (Very Good)</option>
+                <option value="B+">B+ (Good)</option>
+                <option value="B">B (Average)</option>
+                <option value="C">C (Satisfactory)</option>
+                <option value="U">U (Fail)</option>
+            </select>
+        `;
+        formContainer.appendChild(row);
+    });
+
+    function calculateGPA() {
+        let totalPoints = 0;
+        let totalCredits = 0;
+
+        courses.forEach((course, index) => {
+            const grade = document.getElementById(`grade-${index}`).value;
+            totalPoints += (gradePoints[grade] * course.credits);
+            totalCredits += course.credits;
+        });
+
+        const gpa = totalPoints / totalCredits;
+        
+        const resultCard = document.getElementById('result-card');
+        const gpaDisplay = document.getElementById('gpa-display');
+        const statusText = document.getElementById('status-text');
+
+        gpaDisplay.innerText = gpa.toFixed(2);
+        resultCard.style.display = 'block';
+
+        if(gpa >= 9) statusText.innerText = "OUTSTANDING PERFORMANCE";
+        else if(gpa >= 8) statusText.innerText = "EXCELLENT WORK";
+        else if(gpa >= 7) statusText.innerText = "GOOD PERFORMANCE";
+        else statusText.innerText = "AVERAGE PERFORMANCE";
+        
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>

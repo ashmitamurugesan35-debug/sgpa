@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIT Sathy | GPA Calculator</title>
+    <!-- Using Inter font for that clean, professional academic look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #00356B; /* Exact Navy from screenshot */
+            --accent-blue: #2563eb;
+            --light-blue-bg: #F0F7FF;
+            --text-dark: #0f172a;
+            --text-gray: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: #F8FAFC; color: var(--text-dark); min-height: 100vh; }
+
+        /* --- PAGE TRANSITIONS --- */
+        .page { display: none; animation: fadeIn 0.4s ease-out; }
+        .active-page { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- PAGE 1: ENTRY PAGE (Professional BIT Theme) --- */
+        #page-1 { text-align: center; height: 100vh; display: none; flex-direction: column; justify-content: center; align-items: center; background: linear-gradient(135deg, var(--primary-blue) 0%, #001f3f 100%); color: white; }
+        #page-1.active-page { display: flex; }
+        .hero-card { background: white; padding: 50px; border-radius: 24px; color: var(--text-dark); box-shadow: 0 25px 50px rgba(0,0,0,0.3); max-width: 500px; width: 90%; }
+        .hero-card h1 { font-size: 1.8rem; font-weight: 800; color: var(--primary-blue); margin-bottom: 10px; }
+        .btn-entry { background: var(--primary-blue); color: white; border: none; padding: 18px 40px; border-radius: 50px; font-weight: 700; cursor: pointer; font-size: 1.1rem; transition: 0.3s; width: 100%; margin-top: 20px; }
+        .btn-entry:hover { background: var(--accent-blue); transform: scale(1.02); }
+
+        /* --- PAGE 2: CALCULATOR (Matches Screenshot) --- */
+        .official-header {
+            background: var(--primary-blue);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .header-top { font-size: 0.8rem; letter-spacing: 1.5px; opacity: 0.9; margin-bottom: 5px; }
+        .header-main { font-size: 1.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+        .header-sub { font-size: 0.9rem; margin-top: 10px; font-weight: 400; opacity: 0.8; }
+
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+        
+        .calculator-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 40px;
+        }
+        .card-top h2 { font-size: 1.4rem; color: var(--primary-blue); font-weight: 700; }
+        
+        /* The specific "Total Credits" badge from your image */
+        .credit-badge {
+            background: #F0F7FF;
+            color: var(--primary-blue);
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border: 1px solid #D1E5FF;
+        }
+
+        /* Subject Rows */
+        .course-list { padding: 0 40px; }
+        .course-row {
+            display: grid;
+            grid-template-columns: 1fr 120px 200px;
+            align-items: center;
+            padding: 25px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .course-row:last-child { border-bottom: none; }
+
+        .c-code { color: #2563eb; font-size: 0.75rem; font-weight: 700; display: block; margin-bottom: 4px; }
+        .c-name { font-size: 1rem; font-weight: 600; color: #1e293b; }
+        .c-credits { font-size: 0.9rem; color: #64748b; font-weight: 500; }
+
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background-color: white;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+            outline: none;
+            transition: border 0.2s;
+        }
+        select:focus { border-color: var(--primary-blue); }
+
+        .action-bar { padding: 40px; background: #f8fafc; text-align: right; }
+        .btn-calc { background: var(--primary-blue); color: white; border: none; padding: 15px 40px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn-calc:hover { background: var(--accent-blue); }
+
+        /* --- PAGE 3: RESULT --- */
+        #page-3 { text-align: center; justify-content: center; }
+        .result-box { background: white; padding: 50px; border-radius: 20px; border: 2px solid var(--primary-blue); max-width: 400px; margin: 100px auto; }
+        .gpa-val { font-size: 5rem; font-weight: 800; color: var(--primary-blue); margin: 10px 0; }
+
+        @media (max-width: 700px) {
+            .course-row { grid-template-columns: 1fr; gap: 10px; }
+            .card-top { flex-direction: column; align-items: flex-start; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PAGE 1: ENTRY -->
+    <div id="page-1" class="page active-page">
+        <div class="hero-card">
+            <div style="font-size: 3rem; margin-bottom: 15px;">🏛️</div>
+            <h1>Bannari Amman Institute of Technology</h1>
+            <p>Official Academic Performance Calculator<br>Regulation 2022 | Semester I</p>
+            <button class="btn-entry" onclick="navigateTo('page-2')">Start Calculation</button>
+        </div>
+    </div>
+
+    <!-- PAGE 2: CALCULATOR (Matches Image) -->
+    <div id="page-2" class="page">
+        <header class="official-header">
+            <div class="header-top">BANNARI AMMAN INSTITUTE OF TECHNOLOGY</div>
+            <div class="header-main">DEPARTMENT OF INFORMATION TECHNOLOGY</div>
+            <div class="header-sub">Academic Performance Calculator - Regulation 2022</div>
+        </header>
+
+        <div class="container">
+            <div class="calculator-card">
+                <div class="card-top">
+                    <h2>Semester I Grade Entry</h2>
+                    <div class="credit-badge">Total Credits: 21</div>
+                </div>
+
+                <div class="course-list" id="subject-list">
+                    <!-- JS will inject subjects here -->
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn-calc" onclick="calculateGPA()">See Result</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 3: RESULT -->
+    <div id="page-3" class="page">
+        <div class="result-box">
+            <p style="text-transform: uppercase; font-size: 0.8rem; letter-spacing: 2px; color: #64748b;">Your SGPA Score</p>
+            <div class="gpa-val" id="gpa-output">0.00</div>
+            <p style="font-weight: 700; color: #16a34a;">Provisional Result Calculated</p>
+            <button class="btn-entry" style="margin-top: 30px; font-size: 0.9rem;" onclick="location.reload()">Reset Calculation</button>
+        </div>
+    </div>
+
+    <script>
+        const subjects = [
+            { code: "22MA101", name: "Engineering Mathematics I", credits: 4 },
+            { code: "22PH102", name: "Engineering Physics", credits: 3 },
+            { code: "22CH103", name: "Engineering Chemistry I", credits: 3 },
+            { code: "22GE001", name: "Fundamentals of Computing", credits: 3 },
+            { code: "22HS001", name: "Foundational English", credits: 2 },
+            { code: "22GE004", name: "Basics of Electronics Engineering", credits: 3 },
+            { code: "22HS002", name: "Startup Management", credits: 2 },
+            { code: "22HS003", name: "Heritage of Tamils", credits: 1 }
+        ];
+
+        const gradePoints = { "O": 10, "A+": 9, "A": 8, "B+": 7, "B": 6, "C": 5, "U": 0 };
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.getElementById(pageId).classList.add('active-page');
+
+            if(pageId === 'page-2') {
+                const list = document.getElementById('subject-list');
+                if(list.innerHTML.trim() === "") {
+                    subjects.forEach((s, i) => {
+                        list.innerHTML += `
+                            <div class="course-row">
+                                <div class="course-info">
+                                    <span class="c-code">${s.code}</span>
+                                    <span class="c-name">${s.name}</span>
+                                </div>
+                                <div class="c-credits">${s.credits} Credits</div>
+                                <div>
+                                    <select id="grade-${i}">
+                                        <option value="O">O (Outstanding)</option>
+                                        <option value="A+">A+ (Excellent)</option>
+                                        <option value="A">A (Very Good)</option>
+                                        <option value="B+">B+ (Good)</option>
+                                        <option value="B">B (Average)</option>
+                                        <option value="C">C (Satisfactory)</option>
+                                        <option value="U">U (Fail)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+            }
+        }
+
+        function calculateGPA() {
+            let totalPoints = 0;
+            let totalCredits = 0;
+
+            subjects.forEach((s, i) => {
+                const grade = document.getElementById(`grade-${i}`).value;
+                totalPoints += (gradePoints[grade] * s.credits);
+                totalCredits += s.credits;
+            });
+
+            const gpa = (totalPoints / totalCredits).toFixed(2);
+            document.getElementById('gpa-output').innerText = gpa;
+            navigateTo('page-3');
+        }
+    </script>
+</body>
+</html>
